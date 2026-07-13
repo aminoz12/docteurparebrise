@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "@/styles/globals.css";
 import { siteConfig } from "@/lib/siteConfig";
@@ -66,6 +67,15 @@ export default function RootLayout({
         <WhatsAppFloat />
       </body>
       <GoogleAnalytics gaId="G-824PBH7EQK" />
+      {/* Google tag (gtag.js) – Google Ads */}
+      <Script id="google-ads" strategy="afterInteractive">
+        {`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'AW-17613712674');
+        `}
+      </Script>
     </html>
   );
 }

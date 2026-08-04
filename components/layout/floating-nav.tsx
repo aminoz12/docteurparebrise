@@ -6,11 +6,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone, Mail, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import { siteConfig } from '@/lib/siteConfig';
+import { CallLink } from '@/components/analytics/call-link';
 
 export function FloatingNav() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const telHref = `tel:${siteConfig.phone.replace(/\s/g, '')}`;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -68,13 +68,10 @@ export function FloatingNav() {
                   {item.label}
                 </Link>
               ))}
-              <Link
-                href={telHref}
-                className="flex items-center space-x-2 bg-primary text-white px-5 py-2.5 rounded-full hover:bg-primary/90 transition-all hover:scale-105 shadow-medium hover:shadow-glow"
-              >
+              <CallLink className="flex items-center space-x-2 bg-primary text-white px-5 py-2.5 rounded-full hover:bg-primary/90 transition-all hover:scale-105 shadow-medium hover:shadow-glow">
                 <Phone className="h-4 w-4" />
                 <span className="text-sm font-semibold">Appeler</span>
-              </Link>
+              </CallLink>
             </div>
 
             {/* Mobile Menu Button */}
@@ -135,13 +132,10 @@ export function FloatingNav() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: 0.5 }}
               >
-                <a
-                  href={telHref}
-                  className="flex items-center space-x-2 text-white hover:text-primary transition-colors"
-                >
+                <CallLink className="flex items-center space-x-2 text-white hover:text-primary transition-colors">
                   <Phone className="h-5 w-5" />
                   <span>{siteConfig.phone}</span>
-                </a>
+                </CallLink>
                 <a
                   href={`mailto:${siteConfig.email}`}
                   className="flex items-center space-x-2 text-white hover:text-primary transition-colors"

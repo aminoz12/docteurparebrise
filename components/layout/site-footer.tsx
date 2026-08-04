@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { siteConfig } from '@/lib/siteConfig';
 import { Phone, Mail, MapPin, Wrench, Calendar, Navigation, Clock, Shield, Car, Instagram, Facebook, Linkedin, Music } from 'lucide-react';
 import Image from 'next/image';
+import { CallLink } from '@/components/analytics/call-link';
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -46,13 +47,10 @@ export function SiteFooter() {
                   <Calendar className="w-5 h-5" />
                   Prendre rendez-vous
                 </Link>
-                <a
-                  href={`tel:${siteConfig.phone}`}
-                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-105"
-                >
+                <CallLink className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-105">
                   <Phone className="w-5 h-5" />
                   Appeler maintenant
-                </a>
+                </CallLink>
               </div>
             </div>
           </div>
@@ -167,10 +165,7 @@ export function SiteFooter() {
             <div>
               <h3 className="text-lg font-bold mb-6 text-white">Contact</h3>
               <div className="space-y-4">
-                <a
-                  href={`tel:${siteConfig.phone}`}
-                  className="flex items-start gap-3 text-gray-300 hover:text-red-500 transition-colors group"
-                >
+                <CallLink className="flex items-start gap-3 text-gray-300 hover:text-red-500 transition-colors group">
                   <div className="flex-shrink-0 w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center group-hover:bg-red-600/20 transition-colors">
                     <Phone className="w-5 h-5" />
                   </div>
@@ -178,7 +173,7 @@ export function SiteFooter() {
                     <p className="font-medium text-white">Téléphone</p>
                     <p className="text-sm">{siteConfig.phone}</p>
                   </div>
-                </a>
+                </CallLink>
                 <a
                   href={`mailto:${siteConfig.email}`}
                   className="flex items-start gap-3 text-gray-300 hover:text-red-500 transition-colors group"

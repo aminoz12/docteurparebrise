@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Wrench, SunMedium, Sparkles, KeyRound, Phone, Calendar } from 'lucide-react';
 import Link from 'next/link';
-import { siteConfig } from '@/lib/siteConfig';
+import { CallLink } from '@/components/analytics/call-link';
 
 export const metadata: Metadata = {
   title: 'Services',
@@ -144,13 +144,10 @@ export default function ServicesPage() {
                       <Calendar className="h-4 w-4" />
                       Prendre Un Rendez-vous
                     </Link>
-                    <a
-                      href={`tel:${siteConfig.phone}`}
-                      className="inline-flex items-center justify-center gap-2 bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105"
-                    >
+                    <CallLink className="inline-flex items-center justify-center gap-2 bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105">
                       <Phone className="h-4 w-4" />
                       Nous Appeler
-                    </a>
+                    </CallLink>
                   </div>
                 </div>
               </article>

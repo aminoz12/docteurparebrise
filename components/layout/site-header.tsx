@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { CallLink } from '@/components/analytics/call-link';
 
 const navItems = [
   { href: '/', label: 'Accueil' },
@@ -54,13 +55,10 @@ export function SiteHeader() {
         {/* CTA & Mobile Menu */}
         <div className="flex items-center gap-3">
           {/* Phone CTA - Desktop */}
-          <a
-            href="tel:+33961113016"
-            className="hidden items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:shadow-glow transition-all duration-300 hover:scale-105 md:flex"
-          >
+          <CallLink className="hidden items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:shadow-glow transition-all duration-300 hover:scale-105 md:flex">
             <Phone className="h-4 w-4" />
             Appeler
-          </a>
+          </CallLink>
 
           {/* Appointment CTA - Desktop */}
           <Link
@@ -105,14 +103,13 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="pt-2 space-y-2 border-t border-white/20">
-              <a
-                href="tel:+33961113016"
+              <CallLink
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-center gap-2 rounded-xl bg-gradient-primary px-4 py-3 text-base font-bold text-white shadow-md"
               >
                 <Phone className="h-5 w-5" />
                 Appeler maintenant
-              </a>
+              </CallLink>
               <Link
                 href="/rendez-vous"
                 onClick={() => setOpen(false)}

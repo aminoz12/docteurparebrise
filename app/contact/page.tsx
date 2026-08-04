@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { MapPin, Phone, MessageCircle, Mail, Navigation2 } from 'lucide-react';
 import { siteConfig } from '@/lib/siteConfig';
+import { CallLink } from '@/components/analytics/call-link';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -64,12 +65,9 @@ export default function ContactPage() {
                   <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">
                     <Phone className="h-4 w-4" />
                   </span>
-                  <a
-                    href={`tel:${siteConfig.phone}`}
-                    className="text-sm font-semibold text-neutral-900 hover:text-primary"
-                  >
+                  <CallLink className="text-sm font-semibold text-neutral-900 hover:text-primary">
                     {siteConfig.phone}
-                  </a>
+                  </CallLink>
                 </div>
                 <div className="flex gap-3">
                   <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">

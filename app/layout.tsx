@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import "@/styles/globals.css";
 import { siteConfig } from "@/lib/siteConfig";
 import { PromotionalBar } from "@/components/layout/promotional-bar";
@@ -52,6 +52,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" suppressHydrationWarning data-scroll-behavior="smooth">
+      <GoogleTagManager gtmId="GTM-W9T6DT3J" />
       <body
         className="bg-background text-foreground antialiased flex min-h-screen flex-col font-sans"
       >

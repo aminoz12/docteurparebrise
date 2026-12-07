@@ -1,159 +1,190 @@
 import type { Metadata } from 'next';
-import { MapPin, Phone, MessageCircle, Mail, Navigation2 } from 'lucide-react';
-import { siteConfig } from '@/lib/siteConfig';
+import { MapPin, Phone, Mail, Navigation } from '@/components/ui/app-icons';
+import { siteConfig, formatOpening, whatsappUrl } from '@/lib/siteConfig';
+import { buttonClass } from '@/lib/button-styles';
+import { pageMetadata } from '@/lib/seo';
 import { CallLink } from '@/components/analytics/call-link';
-import Link from 'next/link';
+import { PageHeader } from '@/components/ui/page-header';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { WhatsAppIcon } from '@/components/ui/icons';
+import { WebPageJsonLd } from '@/components/seo/json-ld';
+import { ServiceAreas } from '@/components/sections/service-areas';
 
-export const metadata: Metadata = {
-  title: 'Localisation & contact',
-  description:
-    'Retrouvez notre atelier, nos coordonnées et les moyens de nous joindre : téléphone, WhatsApp, email et itinéraires GPS.',
-};
+const title = 'Contact & atelier pare-brise à Argenteuil (95)';
+const description = `Atelier Docteur Pare-Brise : ${siteConfig.addressLine1}, ${siteConfig.addressLine2}. Téléphone ${siteConfig.phone}, WhatsApp, email, horaires d'ouverture et itinéraires GPS. Intervention à domicile en Île-de-France.`;
+
+export const metadata: Metadata = pageMetadata({
+  title,
+  description,
+  path: '/contact',
+  keywords: ['pare-brise Argenteuil adresse', 'atelier pare-brise 95100', 'contact Docteur Pare-Brise'],
+});
+
+const { latitude, longitude } = siteConfig.geo;
+const mapEmbedUrl = `https://www.google.com/maps?q=${latitude},${longitude}&z=16&output=embed`;
+const appleMapsUrl = `https://maps.apple.com/?daddr=${latitude},${longitude}`;
+const wazeUrl = `https://waze.com/ul?ll=${latitude},${longitude}&navigate=yes`;
+
+const contactRows = [
+  {
+    icon: MapPin,
+    label: 'Adresse',
+    content: (
+      <a
+        href={siteConfig.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-neutral-900 hover:text-primary"
+      >
+        {siteConfig.addressLine1}
+        <br />
+        {siteConfig.addressLine2}
+      </a>
+    ),
+  },
+  {
+    icon: Phone,
+    label: 'Téléphone',
+    content: (
+      <CallLink className="font-semibold text-neutral-900 hover:text-primary">
+        {siteConfig.phone}
+      </CallLink>
+    ),
+  },
+  {
+    icon: WhatsAppIcon,
+    label: 'WhatsApp',
+    content: (
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-neutral-900 hover:text-primary"
+      >
+        {siteConfig.whatsapp}
+      </a>
+    ),
+  },
+  {
+    icon: Mail,
+    label: 'Email',
+    content: (
+      <a
+        href={`mailto:${siteConfig.email}`}
+        className="break-all font-semibold text-neutral-900 hover:text-primary"
+      >
+        {siteConfig.email}
+      </a>
+    ),
+  },
+];
 
 export default function ContactPage() {
-  const mapQuery = encodeURIComponent(
-    `${siteConfig.addressLine1} ${siteConfig.addressLine2}`,
-  );
-  const mapEmbedUrl = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
-  const appleMapsUrl = `https://maps.apple.com/?q=${mapQuery}`;
-  const wazeUrl = `https://waze.com/ul?q=${mapQuery}`;
-
-  const whatsappNumber = siteConfig.whatsapp.replace(/\D/g, '');
-
   return (
-    <section className="section-y section-muted pt-24 md:pt-28">
-      <div className="container-page space-y-8">
-        <header className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Contact & accès
-          </p>
-          <h1 className="h2 text-neutral-900">Localisation & contact</h1>
-          <p className="text-sm text-neutral-700">
-            Atelier facilement accessible, ligne téléphonique directe et
-            messagerie instantanée pour vos urgences vitrage.
-          </p>
-        </header>
+    <section className="section-y section-muted">
+      <WebPageJsonLd
+        path="/contact"
+        title={title}
+        description={description}
+        type="ContactPage"
+        crumbs={[{ name: 'Contact', path: '/contact' }]}
+      />
+      <div className="container-page">
+        <Breadcrumbs items={[{ name: 'Contact', path: '/contact' }]} />
+        <PageHeader
+          eyebrow="Contact & accès"
+          title={
+            <>
+              Localisation & <span className="text-primary">contact</span>
+            </>
+          }
+          lead={`Atelier facilement accessible à Argenteuil (${siteConfig.postalCode}), ligne téléphonique directe et messagerie instantanée pour vos urgences vitrage. Intervention à domicile possible dans toute l'Île-de-France.`}
+        />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-subtle">
-              <iframe
-                title="Localisation de l'atelier pare-brise"
-                src={mapEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-80 w-full border-0"
-              />
-            </div>
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
+          <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-100 shadow-soft">
+            <iframe
+              title="Localisation de l'atelier Docteur Pare-Brise à Argenteuil"
+              src={mapEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0"
+            />
           </div>
 
-          <aside className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-subtle">
-            <div className="space-y-3">
-              <h2 className="h3 text-neutral-900">Nos coordonnées</h2>
-              <div className="space-y-3 text-sm text-neutral-700">
-                <div className="flex gap-3">
-                  <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <span>
-                    {siteConfig.addressLine1}
-                    <br />
-                    {siteConfig.addressLine2}
-                  </span>
-                </div>
-                <div className="flex gap-3">
-                  <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">
-                    <Phone className="h-4 w-4" />
-                  </span>
-                  <CallLink className="text-sm font-semibold text-neutral-900 hover:text-primary">
-                    {siteConfig.phone}
-                  </CallLink>
-                </div>
-                <div className="flex gap-3">
-                  <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">
-                    <MessageCircle className="h-4 w-4" />
-                  </span>
-                  <a
-                    href={`https://wa.me/${whatsappNumber}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-semibold text-neutral-900 hover:text-primary"
-                  >
-                    WhatsApp Direct
-                  </a>
-                </div>
-                <div className="flex gap-3">
-                  <span className="mt-0.5 rounded-full bg-accent/20 p-1.5 text-accent-foreground">
-                    <Mail className="h-4 w-4" />
-                  </span>
-                  <a
-                    href={`mailto:${siteConfig.email}`}
-                    className="text-sm font-semibold text-neutral-900 hover:text-primary"
-                  >
-                    {siteConfig.email}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3 text-sm text-neutral-700">
-              <h3 className="text-sm font-semibold text-neutral-900">
-                Horaires d&apos;ouverture
-              </h3>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-700">
-                {siteConfig.openingHours.map(({ day, hours }) => (
-                  <span key={day} className="contents">
-                    <span>{day}</span>
-                    <span
-                      className={`text-right ${hours === 'Fermé' ? 'text-neutral-400' : ''}`}
-                    >
-                      {hours}
+          <aside className="space-y-8 rounded-3xl border border-neutral-200 bg-white p-6 shadow-soft md:p-8">
+            <address className="not-italic">
+              <h2 className="card-title">Nos coordonnées</h2>
+              <ul className="mt-5 space-y-4">
+                {contactRows.map(({ icon: Icon, label, content }) => (
+                  <li key={label} className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-neutral-900">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
-                  </span>
+                    <div className="text-sm">
+                      <p className="text-neutral-500">{label}</p>
+                      <div className="mt-0.5">{content}</div>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            </address>
+
+            <div>
+              <h3 className="text-sm font-bold text-neutral-900">Horaires d&apos;ouverture</h3>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
+                {siteConfig.openingHours.map((entry) => (
+                  <div key={entry.day} className="contents">
+                    <dt className="text-neutral-600">{entry.day}</dt>
+                    <dd
+                      className={
+                        entry.open
+                          ? 'text-right font-semibold text-neutral-900'
+                          : 'text-right text-neutral-400'
+                      }
+                    >
+                      {formatOpening(entry)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <h3 className="text-sm font-semibold text-neutral-900">
-                Itinéraires GPS
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                <Link
+            <div>
+              <h3 className="text-sm font-bold text-neutral-900">Itinéraires GPS</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
                   href={siteConfig.mapsUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:bg-primary hover:text-primary-foreground"
+                  rel="noopener noreferrer"
+                  className={buttonClass({ size: 'sm' })}
                 >
-                  <Navigation2 className="h-3.5 w-3.5" />
+                  <Navigation className="h-4 w-4" aria-hidden="true" />
                   Google Maps
-                </Link>
-                <Link
+                </a>
+                <a
                   href={appleMapsUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent/10 px-3 py-1.5 text-xs font-semibold text-neutral-900 transition hover:border-primary hover:text-primary"
+                  rel="noopener noreferrer"
+                  className={buttonClass({ variant: 'outline', size: 'sm' })}
                 >
-                  <Navigation2 className="h-3.5 w-3.5 text-accent" />
-                  Apple Maps
-                </Link>
-                <Link
+                  Apple Plans
+                </a>
+                <a
                   href={wazeUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent/10 px-3 py-1.5 text-xs font-semibold text-neutral-900 transition hover:border-primary hover:text-primary"
+                  rel="noopener noreferrer"
+                  className={buttonClass({ variant: 'outline', size: 'sm' })}
                 >
-                  <Navigation2 className="h-3.5 w-3.5 text-accent" />
                   Waze
-                </Link>
+                </a>
               </div>
-              <p className="text-xs text-neutral-500">
-                Les boutons utilisent des icônes jaunes (sécurité) et passent en
-                rouge au survol pour matérialiser l&apos;action.
-              </p>
             </div>
           </aside>
         </div>
+
+        <ServiceAreas className="mt-8" />
       </div>
     </section>
   );

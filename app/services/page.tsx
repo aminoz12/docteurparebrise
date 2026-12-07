@@ -1,159 +1,204 @@
 import type { Metadata } from 'next';
-import { Wrench, SunMedium, Sparkles, KeyRound, Phone, Calendar } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Droplets,
+  KeyRound,
+  Phone,
+  Sparkles,
+  SunMedium,
+  Wrench,
+  type AppIcon,
+} from '@/components/ui/app-icons';
+import { cn } from '@/lib/utils';
+import { buttonClass } from '@/lib/button-styles';
+import { pageMetadata } from '@/lib/seo';
+import { services, servicePath, type ServiceIcon } from '@/lib/services';
 import { CallLink } from '@/components/analytics/call-link';
+import { PageHeader } from '@/components/ui/page-header';
+import { SwipeRow } from '@/components/ui/swipe-row';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { WebPageJsonLd } from '@/components/seo/json-ld';
 
-export const metadata: Metadata = {
-  title: 'Services',
-  description:
-    'Remplacement de pare-brise, vitres teintées, rénovation de phares et bientôt reproduction de clés.',
+const title = 'Services : pare-brise, vitres teintées, phares à Argenteuil';
+const description =
+  'Remplacement de pare-brise, réparation d’impact, vitres teintées, rénovation de phares et reproduction de clés à Argenteuil (95). Prise en charge assurance, garantie 2 ans.';
+
+export const metadata: Metadata = pageMetadata({
+  title,
+  description,
+  path: '/services',
+  keywords: ['services vitrage auto', 'pare-brise Argenteuil', 'vitrage automobile 95'],
+});
+
+const icons: Record<ServiceIcon, AppIcon> = {
+  wrench: Wrench,
+  droplets: Droplets,
+  sun: SunMedium,
+  sparkles: Sparkles,
 };
 
-const services = [
-  {
-    title: 'Remplacement de pare-brise & tout vitrage',
-    description:
-      "Pare-brise, vitres latérales, lunettes arrière, toits panoramiques : nous utilisons des vitrages homologués constructeur pour une sécurité maximale.",
-    details: [
-      'Diagnostic précis de l’impact ou de la fissure',
-      'Prise en charge des démarches avec votre assurance',
-      'Recalibrage des caméras et capteurs ADAS si nécessaire',
-      'Respect strict des temps de séchage et des protocoles de sécurité',
-    ],
-    label: 'Garantie & assurance',
-  },
-  {
-    title: 'Vitres teintées',
-    description:
-      'Confort thermique, protection UV, intimité et esthétique. Nous proposons plusieurs niveaux de teinte, tous conformes à la législation en vigueur.',
-    details: [
-      'Films haut de gamme anti-UV et anti-chaleur',
-      'Teintes adaptées à l’avant et à l’arrière du véhicule',
-      'Pose sans bulles, démontable sans traces',
-      'Certificat de conformité fourni pour le contrôle technique',
-    ],
-    label: 'Conforme à la législation',
-  },
-  {
-    title: 'Rénovation de phares',
-    description:
-      'Une solution durable pour retrouver transparence, luminosité et style, tout en facilitant le contrôle technique.',
-    details: [
-      'Nettoyage en profondeur et ponçage multi-grains',
-      'Polissage et lustrage pour un effet avant / après immédiat',
-      'Application d’une protection anti-UV longue durée',
-      'Contraste renforcé et meilleure visibilité de nuit',
-    ],
-    label: 'Pack sécurité',
-  },
-  {
-    title: 'Reproduction de clés',
-    description:
-      'Service en cours de déploiement : bientôt disponible pour vos clés et télécommandes de véhicules.',
-    details: [
-      'Clés simples et télécommandes électroniques',
-      'Synchronisation et programmation sécurisées',
-      'Conseils sur la sécurisation de votre véhicule',
-    ],
-    label: 'Bientôt disponible',
-    comingSoon: true,
-  },
-];
+/** Key duplication: available, booked by phone or through the booking form. */
+const keysService = {
+  id: 'cles',
+  title: 'Reproduction de clés',
+  description:
+    'Un double de clé ou une télécommande à remplacer ? Nous reproduisons vos clés et télécommandes de véhicule.',
+  details: [
+    'Clés simples et télécommandes électroniques',
+    'Synchronisation et programmation sécurisées',
+    'Conseils sur la sécurisation de votre véhicule',
+  ],
+  image: '/cle.png',
+  bookingService: 'Reproduction de clés',
+};
 
 export default function ServicesPage() {
   return (
-    <section className="section-y pt-24 md:pt-28">
-      <div className="container-page space-y-10">
-        <header className="max-w-2xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Services
-          </p>
-          <h1 className="h2 text-neutral-900" dangerouslySetInnerHTML={{ __html: 'Des <span style="color: #e10600;">prestations</span> orientées sécurité et <span style="color: #ffc400;">confort</span>' }}>
-          </h1>
-          <p className="text-sm text-neutral-700">
-            Nous intervenons sur tous les vitrages automobiles avec des
-            procédures rigoureuses, pour une visibilité parfaite et une
-            conformité totale à la réglementation.
-          </p>
-        </header>
+    <section className="section-y">
+      <WebPageJsonLd
+        path="/services"
+        title={title}
+        description={description}
+        type="CollectionPage"
+        crumbs={[{ name: 'Services', path: '/services' }]}
+      />
+      <div className="container-page">
+        <Breadcrumbs items={[{ name: 'Services', path: '/services' }]} />
+        <PageHeader
+          eyebrow="Services"
+          title={
+            <>
+              Des <span className="text-primary">prestations</span> orientées sécurité et{' '}
+              <span className="mark-accent">confort</span>
+            </>
+          }
+          lead="Nous intervenons sur tous les vitrages automobiles à Argenteuil et à domicile en Île-de-France, avec des procédures rigoureuses, pour une visibilité parfaite et une conformité totale à la réglementation. Chaque prestation est garantie 2 ans."
+        />
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <SwipeRow as="div" label="Nos prestations" className="md:grid md:grid-cols-2 md:gap-6">
           {services.map((service) => {
-            const Icon =
-              service.title === 'Vitres teintées'
-                ? SunMedium
-                : service.title.startsWith('Rénovation')
-                ? Sparkles
-                : service.title.startsWith('Reproduction')
-                ? KeyRound
-                : Wrench;
-
+            const Icon = icons[service.icon];
+            const href = servicePath(service.slug);
             return (
               <article
-                key={service.title}
-                className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 shadow-subtle transition hover:-translate-y-0.5 hover:border-primary/70 hover:shadow-card"
+                key={service.slug}
+                id={service.slug}
+                className="flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-soft transition hover:shadow-card"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900 text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
+                <Link href={href} className="relative block aspect-[16/9] bg-neutral-100">
+                  <Image
+                    src={service.image}
+                    alt={service.imageAlt}
+                    fill
+                    sizes="(max-width: 768px) 86vw, 50vw"
+                    className="object-cover"
+                  />
                   <span
-                    className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wide ${
-                      service.comingSoon
-                        ? 'bg-accent text-accent-foreground'
-                        : 'bg-primary text-primary-foreground'
-                    }`}
+                    className={cn(
+                      'absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide shadow-sm',
+                      service.badgeStyle === 'primary'
+                        ? 'bg-primary text-white'
+                        : 'bg-accent text-neutral-900',
+                    )}
                   >
-                    {service.label}
+                    {service.badge}
                   </span>
-                </div>
+                </Link>
 
-                <h2 className="mt-4 text-base font-semibold text-neutral-900">
-                  {service.title}
-                </h2>
-                <p className="mt-2 text-sm text-neutral-700">
-                  {service.description}
-                </p>
-
-                <ul className="mt-4 space-y-1.5 text-xs text-neutral-700">
-                  {service.details.map((line) => (
-                    <li key={line} className="flex gap-2">
-                      <span className="mt-1 h-1 w-1 rounded-full bg-primary" aria-hidden="true" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {service.title.startsWith('Rénovation') && (
-                  <div className="mt-5 rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3 text-xs text-neutral-700">
-                    <p className="font-semibold text-neutral-900">Effet avant / après</p>
-                    <p className="mt-1">
-                      Nos rénovations de phares offrent un résultat visuel
-                      immédiat. En atelier, nous vous présentons systématiquement
-                      la comparaison avant / après la prestation.
-                    </p>
+                <div className="flex flex-1 flex-col p-6 md:p-8">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-neutral-900">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h2 className="card-title">
+                      <Link href={href} className="hover:text-primary">
+                        {service.title}
+                      </Link>
+                    </h2>
                   </div>
-                )}
+                  <p className="mt-4 leading-relaxed text-neutral-600">{service.lead}</p>
+                  <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+                    {service.facts.slice(0, 4).map((fact) => (
+                      <div key={fact.label} className="flex items-start gap-2 text-neutral-700">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span>
+                          <dt className="inline font-semibold text-neutral-900">{fact.label} : </dt>
+                          <dd className="inline">{fact.value}</dd>
+                        </span>
+                      </div>
+                    ))}
+                  </dl>
 
-                <div className="mt-5 border-t border-dashed border-neutral-200 pt-4">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Link
-                      href="/rendez-vous"
-                      className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105 shadow-md hover:shadow-lg"
-                    >
-                      <Calendar className="h-4 w-4" />
-                      Prendre Un Rendez-vous
+                  <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
+                    <Link href={href} className={buttonClass()}>
+                      En savoir plus
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
-                    <CallLink className="inline-flex items-center justify-center gap-2 bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105">
-                      <Phone className="h-4 w-4" />
-                      Nous Appeler
-                    </CallLink>
+                    <Link
+                      href={`/rendez-vous?service=${encodeURIComponent(service.bookingService)}`}
+                      className={buttonClass({ variant: 'outline' })}
+                    >
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                      Prendre rendez-vous
+                    </Link>
                   </div>
                 </div>
               </article>
             );
           })}
-        </div>
+
+          <article
+            id={keysService.id}
+            className="flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-soft"
+          >
+            <div className="relative aspect-[16/9] bg-neutral-100">
+              <Image
+                src={keysService.image}
+                alt={keysService.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+              <span className="absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-neutral-900 shadow-sm">
+                Nouveau
+              </span>
+            </div>
+            <div className="flex flex-1 flex-col p-6 md:p-8">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-neutral-900">
+                  <KeyRound className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h2 className="card-title">{keysService.title}</h2>
+              </div>
+              <p className="mt-4 leading-relaxed text-neutral-600">{keysService.description}</p>
+              <ul className="mt-4 space-y-2">
+                {keysService.details.map((line) => (
+                  <li key={line} className="flex items-start gap-2 text-sm text-neutral-700">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
+                <Link
+                  href={`/rendez-vous?service=${encodeURIComponent(keysService.bookingService)}`}
+                  className={buttonClass()}
+                >
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                  Prendre rendez-vous
+                </Link>
+                <CallLink className={buttonClass({ variant: 'outline' })}>
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Nous appeler
+                </CallLink>
+              </div>
+            </div>
+          </article>
+        </SwipeRow>
       </div>
     </section>
   );

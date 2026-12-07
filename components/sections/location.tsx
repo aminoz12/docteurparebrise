@@ -1,157 +1,150 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { MapPin, Navigation } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { siteConfig } from '@/lib/siteConfig';
+import { ArrowRight, Navigation, Calendar, MapPin, Phone } from '@/components/ui/app-icons';
+import { siteConfig, formatOpening } from '@/lib/siteConfig';
+import { buttonClass } from '@/lib/button-styles';
+import { ZONES_PATH, communes } from '@/lib/local-seo';
+import { SectionHeader } from '@/components/ui/section-header';
+import { CallLink } from '@/components/analytics/call-link';
+import { TownChips } from '@/components/sections/service-areas';
 
+const mapEmbedUrl = `https://www.google.com/maps?q=${siteConfig.geo.latitude},${siteConfig.geo.longitude}&z=16&output=embed`;
+
+/**
+ * One compact joined block. Desktop: shop-front photo with the service area ("50 km") as
+ * its footer | map | yellow info panel, then the main towns as one strip of chips.
+ * Tablets: photo | info, then the map and the towns full width. Phones: stacked.
+ */
 export function Location() {
-  // Function to open location in navigation apps
-  const openInMaps = () => {
-    // Detect device and open appropriate app
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-    const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-    const isAndroid = /android/i.test(userAgent);
-
-    const googleMapsUrl = siteConfig.mapsUrl;
-    
-    // Docteur Pare Brise location (Argenteuil)
-    const lat = 48.9377154;
-    const lng = 2.2191504;
-    if (isIOS) {
-      // Try Waze first, then Apple Maps, then Google Maps
-      const wazeUrl = `waze://?ll=${lat},${lng}&navigate=yes`;
-      const appleMapsUrl = `http://maps.apple.com/?q=${lat},${lng}`;
-      
-      // Try to open Waze, fallback to Apple Maps, then Google Maps
-      const wazeWindow = window.open(wazeUrl, '_blank');
-      setTimeout(() => {
-        if (!wazeWindow || wazeWindow.closed) {
-          const appleWindow = window.open(appleMapsUrl, '_blank');
-          setTimeout(() => {
-            if (!appleWindow || appleWindow.closed) {
-              window.open(googleMapsUrl, '_blank');
-            }
-          }, 500);
-        }
-      }, 500);
-    } else if (isAndroid) {
-      // Try Waze first, then Google Maps
-      const wazeUrl = `waze://?ll=${lat},${lng}&navigate=yes`;
-      const wazeWindow = window.open(wazeUrl, '_blank');
-      setTimeout(() => {
-        if (!wazeWindow || wazeWindow.closed) {
-          window.open(googleMapsUrl, '_blank');
-        }
-      }, 500);
-    } else {
-      // Desktop - open Google Maps in new tab
-      window.open(googleMapsUrl, '_blank');
-    }
-  };
+  const radiusKm = Math.round(siteConfig.serviceRadiusMeters / 1000);
 
   return (
-    <section id="location" className="section-y bg-gradient-to-br from-neutral-50 via-white to-neutral-50 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-      </div>
+    <section id="location" className="section-y bg-white">
+      <div className="container-page">
+        <SectionHeader
+          eyebrow="Localisation"
+          title={
+            <>
+              Nous trouver à <span className="text-primary">Argenteuil</span>
+            </>
+          }
+          lead="Visitez notre atelier ou demandez une intervention à domicile."
+        />
 
-      <div className="container-page relative z-10">
-        <motion.div
-          className="max-w-5xl mx-auto"
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          {/* Header */}
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <motion.div
-              className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-5 py-2 mb-6"
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <MapPin className="h-4 w-4 text-primary" />
-              <span className="text-sm font-bold uppercase tracking-wider text-primary">
-                Localisation
-              </span>
-            </motion.div>
-            
-            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-neutral-900 mb-4">
-              NOUS TROUVER
-            </h2>
-            <p className="max-w-2xl mx-auto text-lg text-neutral-600">
-              Visitez notre atelier ou contactez-nous pour une intervention à domicile
-            </p>
-          </motion.div>
+        {/*
+          grid-cols-1 (= minmax(0, 1fr)) on phones: without it the single column grows to the width of
+          the sideways-scrolling town chips (thousands of px) and stretches the photo, hours and buttons
+          off-screen.
+        */}
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-200 md:grid-cols-2 lg:grid-cols-[minmax(0,320px)_minmax(0,1.3fr)_minmax(0,1fr)]">
+          {/* Photo, with the service area along its bottom edge (shorter on phones) */}
+          <div className="relative h-[480px] overflow-hidden bg-neutral-900 md:h-auto md:min-h-[600px]">
+            <Image
+              src="/docteur-atelier.jpg"
+              alt="Technicien Docteur Pare-Brise devant l'atelier, 47 rue du Gibet à Argenteuil"
+              fill
+              sizes="(min-width: 1024px) 320px, (min-width: 768px) 50vw, 100vw"
+              className="object-cover object-top"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-950 via-neutral-950/90 to-transparent px-5 pb-5 pt-16 text-white">
+              <p className="eyebrow">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                Zones d&apos;intervention
+              </p>
+              <div className="mt-2 flex items-end gap-3">
+                <p className="font-display text-5xl font-extrabold leading-none text-accent">
+                  {radiusKm} km
+                </p>
+                <h3 className="pb-0.5 font-display text-base font-bold uppercase leading-tight">
+                  Autour de
+                  <br />
+                  notre atelier
+                </h3>
+              </div>
+              {/* Phones: one short line, so the panel stays below the technician's face */}
+              <p className="mt-2 text-xs text-white/80 md:hidden">
+                {communes.length} communes desservies, sans supplément
+              </p>
+              <p className="mt-2 hidden text-xs leading-relaxed text-white/80 md:block">
+                Atelier à {siteConfig.city}. Notre service mobile se déplace sans supplément dans{' '}
+                {communes.length} communes, chez vous ou sur votre lieu de travail.
+              </p>
+              <Link href={ZONES_PATH} className={buttonClass({ size: 'sm', className: 'mt-3' })}>
+                Toutes nos zones
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
 
-          {/* Map Card */}
-          <motion.div
-            className="rounded-3xl border-2 border-neutral-200 bg-white shadow-2xl overflow-hidden"
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            {/* Google Maps Embed - Satellite View */}
-            <div className="relative w-full h-[400px] md:h-[500px] bg-neutral-200">
-              <iframe
-                src="https://www.google.com/maps?q=48.9377154,2.2191504&z=17&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full"
-                title="Localisation de l'atelier Docteur Pare Brise"
-              />
-              {/* Click overlay to open in Google Maps */}
+          {/* Map hidden on phones: the "Itinéraire" button opens Google Maps directly */}
+          <div className="relative hidden min-h-[300px] bg-neutral-100 md:order-1 md:col-span-2 md:block lg:order-none lg:col-span-1">
+            <iframe
+              src={mapEmbedUrl}
+              title="Localisation de l'atelier Docteur Pare-Brise à Argenteuil"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0"
+            />
+          </div>
+
+          <div className="flex flex-col gap-5 bg-accent p-6 text-neutral-900 md:p-7">
+            <address className="space-y-3 not-italic">
+              <p className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="font-display text-lg font-bold leading-snug">
+                  {siteConfig.addressLine1}
+                  <br />
+                  {siteConfig.addressLine2}
+                </span>
+              </p>
+              <p className="flex items-center gap-3">
+                <Phone className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <CallLink className="font-display text-lg font-bold transition hover:text-primary">
+                  {siteConfig.phone}
+                </CallLink>
+              </p>
+            </address>
+
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-t border-neutral-900/15 pt-4 text-sm">
+              {siteConfig.openingHours.map((entry) => (
+                <div key={entry.day} className="contents">
+                  <dt className="text-neutral-800">{entry.day}</dt>
+                  <dd
+                    className={
+                      entry.open
+                        ? 'text-right font-bold text-neutral-900'
+                        : 'text-right font-semibold text-primary'
+                    }
+                  >
+                    {formatOpening(entry)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {/* Phones: the two buttons side by side, with a shorter label */}
+            <div className="mt-auto grid grid-cols-2 gap-3 md:grid-cols-1">
               <a
                 href={siteConfig.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm rounded-xl px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-white transition-colors shadow-lg"
-                aria-label="Ouvrir dans Google Maps"
+                className={buttonClass({ variant: 'secondary', className: 'max-md:px-3' })}
               >
-                Ouvrir dans Google Maps
+                <Navigation className="h-5 w-5" aria-hidden="true" />
+                Itinéraire
               </a>
+              <Link href="/rendez-vous" className={buttonClass({ className: 'max-md:px-3' })}>
+                <Calendar className="h-5 w-5" aria-hidden="true" />
+                <span className="md:hidden">Rendez-vous</span>
+                <span className="hidden md:inline">Prendre rendez-vous</span>
+              </Link>
             </div>
+          </div>
 
-            {/* Buttons */}
-            <div className="p-6 bg-gradient-to-br from-neutral-50 to-white">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <motion.button
-                  onClick={openInMaps}
-                  className="flex-1 flex items-center justify-center gap-3 rounded-2xl bg-gradient-primary px-6 py-4 text-base font-bold text-white shadow-lg hover:shadow-glow transition-all duration-300 hover:scale-105"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Navigation className="h-5 w-5" />
-                  Nous Localiser
-                </motion.button>
-                <Link
-                  href="/rendez-vous"
-                  className="flex-1 flex items-center justify-center gap-3 rounded-2xl bg-white border-2 border-primary px-6 py-4 text-base font-bold text-primary shadow-lg hover:bg-primary/5 transition-all duration-300 hover:scale-105"
-                >
-                  <span>Prendre Un Rendez-Vous</span>
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
+          <TownChips className="min-w-0 md:order-2 md:col-span-2 lg:order-none lg:col-span-3" />
+        </div>
       </div>
     </section>
   );
 }
-

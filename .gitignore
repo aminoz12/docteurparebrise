@@ -37,3 +37,8 @@ next-env.d.ts
 
 # Netlify
 .netlify
+
+# Marketing assets: kept on the owner's PC, not part of the website (Marketing.zip alone is over GitHub's 100 MB limit)
+Marketing/
+Marketing.zip
+19-note-google/

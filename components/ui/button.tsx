@@ -1,36 +1,26 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 import { cn } from '@/lib/utils';
+import { buttonClass, type ButtonSize, type ButtonVariant } from '@/lib/button-styles';
 
-export type ButtonVariant = 'primary' | 'outline' | 'ghost';
+export type { ButtonVariant, ButtonSize };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   fullWidth?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', fullWidth, ...props }, ref) => {
-    const base =
-      'inline-flex items-center justify-center rounded-full text-sm font-semibold transition focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60';
-
-    const variants: Record<ButtonVariant, string> = {
-      primary:
-        'bg-primary text-primary-foreground shadow-subtle hover:bg-[#c10500]',
-      outline:
-        'border border-neutral-200 bg-white text-neutral-900 hover:border-primary hover:text-primary',
-      ghost:
-        'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900',
-    };
-
+  ({ className, variant = 'primary', size = 'md', fullWidth, type = 'button', ...props }, ref) => {
     return (
       <button
         ref={ref}
-        className={cn(
-          base,
-          variants[variant],
-          fullWidth ? 'w-full px-4 py-2.5' : 'px-4 py-2',
-          className,
-        )}
+        type={type}
+        className={buttonClass({
+          variant,
+          size,
+          className: cn(fullWidth && 'w-full', className),
+        })}
         {...props}
       />
     );

@@ -1,86 +1,49 @@
-'use client';
-
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-
-const assuranceLogos = [
-  'allianz.png',
-  'axa.png',
-  'covea.png',
-  'creditagricole.png',
-  'eurofil.png',
-  'generali.png',
-  'leocare_logo.png',
-  'lovys.png',
-  'macif.png',
-  'maif.png',
-  'matmut.png',
-  'ornikar.png',
-];
+import { insurers } from '@/lib/insurers';
+import { SectionHeader } from '@/components/ui/section-header';
 
 export function AssuranceBanner() {
-  // Duplicate the array to create seamless infinite scroll
-  const duplicatedLogos = [...assuranceLogos, ...assuranceLogos];
+  // Duplicated once so the CSS marquee loops seamlessly.
+  const logos = [...insurers, ...insurers];
 
   return (
-    <section className="section-y bg-gradient-to-b from-white to-neutral-50/50 relative overflow-hidden w-full">
-      <div className="w-full">
-        {/* Header */}
-        <div className="container-page relative z-10">
-          <motion.div
-            className="text-center mb-8 md:mb-12"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-black uppercase tracking-tight text-neutral-900 mb-4">
-              <motion.span
-                className="text-primary inline-block"
-                animate={{
-                  y: [0, -10, 0, -8, 0, -6, 0],
-                  rotate: [0, -5, 5, -3, 3, 0],
-                  scale: [1, 1.1, 1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                RIEN
-              </motion.span>{' '}
-              À PAYER AVEC{' '}
-              <span className="text-accent">L&apos;ASSURANCE</span>
-            </h2>
-            <p className="text-base md:text-lg text-neutral-600 max-w-2xl mx-auto">
-              Votre assurance prend tout en charge, franchise 100% garantise.            </p>
-          </motion.div>
-        </div>
+    <section className="border-b border-neutral-100 bg-white py-10 md:py-12">
+      <div className="container-page">
+        <SectionHeader
+          title={
+            <>
+              Rien à payer <span className="mark-accent">avec l&apos;assurance</span>
+            </>
+          }
+          lead="Votre garantie bris de glace prend tout en charge : franchise offerte, zéro frais à avancer. Nous travaillons avec tous les assureurs."
+        />
+      </div>
 
-        {/* Scrolling Icons Container - Full Width */}
-        <div className="relative w-full overflow-hidden py-4">
-          <div className="flex animate-scroll-infinite">
-            {duplicatedLogos.map((logo, index) => (
-              <div
-                key={`${logo}-${index}`}
-                className="flex-shrink-0 mx-4 md:mx-6 lg:mx-8"
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <ul
+          className="animate-marquee flex w-max items-center gap-12 pr-12 md:gap-16 md:pr-16"
+          aria-label="Assureurs partenaires"
+        >
+          {logos.map((insurer, index) => {
+            const duplicate = index >= insurers.length;
+            return (
+              <li
+                key={`${insurer.file}-${index}`}
+                aria-hidden={duplicate || undefined}
+                className="flex h-12 w-32 shrink-0 items-center justify-center md:h-14 md:w-40"
               >
-                <div className="relative w-24 h-24 md:w-32 md:h-32 lg:w-40 lg:h-40 transition-all duration-300">
-                  <Image
-                    src={`/assurances/${logo}`}
-                    alt={logo.replace('.png', '').replace('_', ' ')}
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 768px) 96px, (max-width: 1024px) 128px, 160px"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+                <Image
+                  src={`/assurances/${insurer.file}`}
+                  alt={duplicate ? '' : insurer.name}
+                  width={160}
+                  height={56}
+                  className="h-10 w-auto max-w-[8.5rem] object-contain md:h-12"
+                />
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
 }
-

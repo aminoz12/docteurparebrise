@@ -1,50 +1,72 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Menu, X, Phone } from 'lucide-react';
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X, Phone, Calendar } from '@/components/ui/app-icons';
+import { cn } from '@/lib/utils';
+import { siteConfig } from '@/lib/siteConfig';
+import { buttonClass } from '@/lib/button-styles';
 import { CallLink } from '@/components/analytics/call-link';
 
 const navItems = [
-  { href: '/', label: 'Accueil' },
   { href: '/services', label: 'Services' },
-  { href: '/rendez-vous', label: 'Prise de rendez-vous' },
-  { href: '/contact', label: 'Localisation / Contact' },
+  { href: '/rendez-vous', label: 'Rendez-vous' },
   { href: '/a-propos', label: 'À propos' },
   { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Contact' },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // Close the mobile menu on navigation.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  // Lock page scroll while the mobile menu is open.
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  const isActive = (href: string) => pathname === href || pathname === `${href}/`;
+
   return (
-    <header className="sticky top-0 z-50 border-b border-white/20 bg-black/95 backdrop-blur-xl shadow-sm">
-      <div className="container-page flex h-24 md:h-28 items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/95 text-white shadow-md backdrop-blur">
+      <div className="container-page flex h-16 items-center justify-between gap-4 md:h-[72px]">
         {/* Logo */}
-        <Link href="/" className="group flex items-center transition-transform hover:scale-105">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center rounded-lg"
+          aria-label={`${siteConfig.name} – accueil`}
+        >
           <Image
             src="/logo.png"
-            alt="Logo"
-            width={250}
-            height={100}
-            className="h-20 w-auto md:h-28"
+            alt=""
+            width={581}
+            height={190}
+            priority
+            className="h-11 w-auto md:h-12"
           />
         </Link>
 
-        {/* Desktop Navigation - Redesigned */}
-        <nav className="hidden items-center gap-2 md:flex">
+        {/* Desktop navigation */}
+        <nav aria-label="Navigation principale" className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-xl px-4 py-2 text-sm font-semibold text-white/90 transition-all duration-300 hover:bg-white/10 hover:text-primary',
-                pathname === item.href && 'bg-primary/20 text-primary font-bold'
+                'rounded-full px-3.5 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white',
+                isActive(item.href) && 'bg-white/10 text-white',
               )}
             >
               {item.label}
@@ -52,75 +74,81 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        {/* CTA & Mobile Menu */}
-        <div className="flex items-center gap-3">
-          {/* Phone CTA - Desktop */}
-          <CallLink className="hidden items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:shadow-glow transition-all duration-300 hover:scale-105 md:flex">
+        {/* Actions */}
+        <div className="flex items-center gap-2 md:gap-3">
+          <CallLink
+            className={buttonClass({ variant: 'onDark', size: 'sm', className: 'hidden md:inline-flex' })}
+          >
             <Phone className="h-4 w-4" />
             Appeler
           </CallLink>
-
-          {/* Appointment CTA - Desktop */}
           <Link
             href="/rendez-vous"
-            className="hidden rounded-xl bg-gradient-primary px-6 py-2.5 text-sm font-bold text-white shadow-md hover:shadow-glow transition-all duration-300 hover:scale-105 md:inline-flex"
+            className={buttonClass({ size: 'sm', className: 'hidden md:inline-flex' })}
           >
-            Rendez-vous
+            <Calendar className="h-4 w-4" />
+            Prendre rendez-vous
           </Link>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile: direct call + menu */}
+          <CallLink
+            aria-label="Appeler Docteur Pare-Brise"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white shadow-md md:hidden"
+          >
+            <Phone className="h-5 w-5" />
+          </CallLink>
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded-xl border-2 border-white/20 p-2.5 text-white transition-all hover:border-primary hover:bg-primary/20 md:hidden"
             onClick={() => setOpen((prev) => !prev)}
-            aria-label="Ouvrir le menu"
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10 md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu - Redesigned */}
-      {open && (
-        <motion.div
-          className="border-t border-white/20 bg-black md:hidden"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-        >
-          <nav className="container-page flex flex-col py-4 space-y-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  'rounded-xl px-4 py-3 text-base font-semibold text-white/90 transition-all hover:bg-primary/20 hover:text-primary',
-                  pathname === item.href && 'bg-primary/20 text-primary font-bold'
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="pt-2 space-y-2 border-t border-white/20">
-              <CallLink
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-primary px-4 py-3 text-base font-bold text-white shadow-md"
-              >
-                <Phone className="h-5 w-5" />
-                Appeler maintenant
-              </CallLink>
-              <Link
-                href="/rendez-vous"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-center rounded-xl border-2 border-primary bg-primary/20 px-4 py-3 text-base font-bold text-primary"
-              >
-                Prendre rendez-vous
-              </Link>
-            </div>
-          </nav>
-        </motion.div>
-      )}
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-neutral-950 md:hidden"
+          >
+            <nav aria-label="Navigation mobile" className="container-page flex flex-col py-4">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  className={cn(
+                    'rounded-xl px-4 py-3 text-base font-semibold text-white/85 transition hover:bg-white/10 hover:text-white',
+                    isActive(item.href) && 'bg-white/10 text-white',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4">
+                <Link href="/rendez-vous" className={buttonClass({ className: 'w-full' })}>
+                  <Calendar className="h-5 w-5" />
+                  Prendre rendez-vous
+                </Link>
+                <CallLink className={buttonClass({ variant: 'onDark', className: 'w-full' })}>
+                  <Phone className="h-5 w-5" />
+                  {siteConfig.phone}
+                </CallLink>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

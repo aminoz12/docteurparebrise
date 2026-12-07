@@ -1,98 +1,90 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { PackageCheck, Zap, Clock3 } from 'lucide-react';
+import Link from 'next/link';
+import { Calendar, Phone } from '@/components/ui/app-icons';
+import { buttonClass } from '@/lib/button-styles';
+import { CallLink } from '@/components/analytics/call-link';
+import { siteConfig } from '@/lib/siteConfig';
 
 const features = [
   {
-    icon: PackageCheck,
     title: 'Stock toujours disponible',
-    description: 'Une large gamme de pare-brise et vitrages en stock permanent pour tous types de véhicules.',
+    description:
+      'Une large gamme de pare-brise et vitrages en stock permanent pour tous types de véhicules.',
   },
   {
-    icon: Zap,
     title: 'Réparation instantanée',
-    description: 'Intervention immédiate , sans commande ni délai d’attente.',
+    description: "Intervention immédiate, sans commande ni délai d'attente.",
   },
   {
-    icon: Clock3,
     title: 'Gain de temps garanti',
-    description: 'Votre véhicule réparé le jour même, vous repartez sans perdre une minute.',
+    description: 'Votre véhicule réparé le jour même : vous repartez sans perdre une minute.',
   },
 ];
 
+/**
+ * Stock section: photo with a black "Jour même" badge (like the footer), and
+ * the three promises numbered 01 / 02 / 03 like the "Comment ça marche" cards.
+ */
 export function StockDisponible() {
   return (
-    <section className="section-y bg-gradient-to-b from-white via-neutral-50 to-white relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-      </div>
+    <section className="section-y bg-neutral-50">
+      <div className="container-page grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+        <div className="relative order-2 lg:order-1">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-neutral-200">
+            <Image
+              src="/stock.png"
+              alt="Technicien présentant un pare-brise neuf en stock"
+              fill
+              sizes="(max-width: 1024px) 100vw, 55vw"
+              className="object-cover"
+            />
+          </div>
+          <div className="absolute -bottom-5 left-5 rounded-2xl bg-neutral-950 px-5 py-4 text-white shadow-large sm:left-8">
+            <p className="font-display text-3xl font-extrabold uppercase leading-none text-accent">
+              Jour même
+            </p>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-white/70">
+              Pare-brise en stock
+            </p>
+          </div>
+        </div>
 
-      <div className="container-page relative z-10">
-        <div className="grid items-center gap-10 lg:gap-16 lg:grid-cols-[1.8fr_1fr]">
-          {/* Image - Left on desktop, below text on mobile */}
-          <motion.div
-            className="relative order-2 lg:order-1 lg:self-start"
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="relative aspect-[4/3] lg:aspect-[4/3] w-full overflow-hidden rounded-3xl border-2 border-neutral-200 shadow-xl">
-              <Image
-                src="/stock.png"
-                alt="Stock de pare-brise toujours disponible"
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 64vw"
-              />
-            </div>
-          </motion.div>
+        <div className="order-1 lg:order-2">
+          <p className="eyebrow mb-3">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            Stock permanent
+          </p>
+          <h2 className="section-title">
+            Stock toujours dispo, <span className="text-primary">réparation instantanée</span>
+          </h2>
+          <span aria-hidden="true" className="mt-4 block h-1 w-12 rounded-full bg-accent" />
 
-          {/* Text - Right on desktop, above image on mobile */}
-          <motion.div
-            className="order-1 lg:order-2 lg:self-start"
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-neutral-900 mb-4">
-              STOCK TOUJOURS DISPO,{' '}
-              <span className="text-primary">RÉPARATION INSTANTANÉE</span>
-            </h2>
-            {/* Designed list titles */}
-            <div className="space-y-4">
-              {features.map((feature, idx) => {
-                const Icon = feature.icon;
-                return (
-                  <motion.div
-                    key={idx}
-                    className="group flex items-start gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition-all duration-300 hover:border-primary/30 hover:shadow-md"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: 0.15 * idx }}
-                  >
-                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <h3 className="text-base md:text-lg font-bold text-neutral-900">
-                        {feature.title}
-                      </h3>
-                      <p className="text-sm text-neutral-600 leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </motion.div>
+          <ol className="mt-8 divide-y divide-neutral-200 border-y border-neutral-200">
+            {features.map((feature, index) => (
+              <li key={feature.title} className="flex items-start gap-5 py-5">
+                <span className="w-10 shrink-0 font-display text-4xl font-extrabold leading-none text-primary">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <h3 className="card-title text-lg md:text-xl">{feature.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+                    {feature.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link href="/rendez-vous" className={buttonClass()}>
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              Prendre rendez-vous
+            </Link>
+            <CallLink className={buttonClass({ variant: 'outline' })}>
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {siteConfig.phone}
+            </CallLink>
+          </div>
         </div>
       </div>
     </section>

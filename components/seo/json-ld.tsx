@@ -1,109 +1,67 @@
-import { siteConfig } from '@/lib/siteConfig';
+import type { FaqItem } from '@/lib/faq';
+import type { ServiceDef } from '@/lib/services';
+import {
+  faqMainEntity,
+  pageGraph,
+  serviceGraph,
+  siteGraph,
+  type Thing,
+  type WebPageInput,
+} from '@/lib/schema';
 
 /**
- * Structured data (Schema.org JSON-LD) for GEO / AEO — helps search engines and
- * AI answer engines (Google AI Overviews, ChatGPT, Perplexity, etc.) understand
- * and cite the business accurately.
+ * Structured data (Schema.org JSON-LD) for SEO / GEO / AEO. The graphs are
+ * built in `lib/schema.ts`; these components only serialise them.
  */
-
-const PHONE_INTL = siteConfig.phone.replace(/\s/g, '');
-
-function JsonLd({ data }: { data: Record<string, unknown> }) {
+export function JsonLd({ data }: { data: Thing }) {
   return (
     <script
       type="application/ld+json"
-      // Schema is static and trusted — safe to inline.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Schema is static and trusted. "<" is escaped so a stray "</script>" in
+      // copy can never break out of the tag.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   );
 }
 
-export function BusinessJsonLd() {
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'AutoRepair',
-    '@id': `${siteConfig.url}/#business`,
-    name: siteConfig.name,
-    image: `${siteConfig.url}/logo.png`,
-    url: siteConfig.url,
-    telephone: PHONE_INTL,
-    email: siteConfig.email,
-    priceRange: '€€',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.addressLine1,
-      addressLocality: 'Argenteuil',
-      postalCode: '95100',
-      addressCountry: 'FR',
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 48.9377154,
-      longitude: 2.2191504,
-    },
-    areaServed: {
-      '@type': 'GeoCircle',
-      geoMidpoint: {
-        '@type': 'GeoCoordinates',
-        latitude: 48.9377154,
-        longitude: 2.2191504,
-      },
-      geoRadius: 40000,
-    },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '09:30',
-        closes: '18:30',
-      },
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: 'Saturday',
-        opens: '09:30',
-        closes: '12:30',
-      },
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '250',
-    },
-    sameAs: [
-      'https://www.instagram.com/docteurparebrise',
-      'https://www.facebook.com/docteurparebrise',
-      'https://www.tiktok.com/@docteurparebrise',
-      'https://www.linkedin.com/company/docteurparebrise',
-    ],
-    makesOffer: [
-      'Remplacement de pare-brise',
-      "Réparation d'impact",
-      'Vitrages latéraux et lunette arrière',
-      'Rénovation de phares',
-      'Pose de vitres teintées',
-    ].map((name) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name },
-    })),
-  };
-
-  return <JsonLd data={data} />;
+/** Business + website entities. Rendered once, in the root layout. */
+export function SiteJsonLd() {
+  return <JsonLd data={siteGraph()} />;
 }
 
+/** WebPage (+ BreadcrumbList) for an ordinary page. */
+export function WebPageJsonLd(props: WebPageInput) {
+  return <JsonLd data={pageGraph(props)} />;
+}
+
+/** FAQ page: WebPage/FAQPage with its questions, plus breadcrumb. */
 export function FaqJsonLd({
   items,
+  path,
+  title,
+  description,
 }: {
-  items: { question: string; answer: string }[];
+  items: FaqItem[];
+  path: string;
+  title: string;
+  description: string;
 }) {
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: items.map(({ question, answer }) => ({
-      '@type': 'Question',
-      name: question,
-      acceptedAnswer: { '@type': 'Answer', text: answer },
-    })),
-  };
+  return (
+    <JsonLd
+      data={pageGraph({
+        path,
+        title,
+        description,
+        type: 'FAQPage',
+        crumbs: [{ name: title, path }],
+        speakable: ['.faq-answer'],
+        extra: { mainEntity: faqMainEntity(items) },
+      })}
+    />
+  );
+}
 
-  return <JsonLd data={data} />;
+/** Service landing page: Service + WebPage + breadcrumb + page-specific FAQ. */
+export function ServiceJsonLd({ service }: { service: ServiceDef }) {
+  return <JsonLd data={serviceGraph(service)} />;
 }

@@ -2,16 +2,35 @@ import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
 
 type AppointmentData = {
+  /** "appointment" (default, booking form) or "callback" (home-page lead card). */
+  type?: 'appointment' | 'callback';
   service: string;
-  date: string;
-  time: string;
-  location: string;
+  date?: string;
+  time?: string;
+  location?: string;
+  /** Callback card answer to "Assuré ?": "Oui", "Non" or "Je ne sais pas". */
+  insurance?: string;
   customerName?: string;
   customerPhone?: string;
   notes?: string;
   /** Honeypot field — must stay empty. Bots fill it in. */
   company?: string;
 };
+
+/** Current date/time in Paris as "YYYY-MM-DD HH:MM" (server may run in UTC). */
+function parisNow(): string {
+  const parts = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}`;
+}
 
 // Initialize Google Sheets API
 async function getSheetsClient() {
@@ -159,8 +178,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    // Validate required fields
-    if (!data.service || !data.date || !data.time) {
+    // Validate required fields (a phone number is needed to confirm by call).
+    // A callback request (home-page card) only needs a phone number: the
+    // service is asked on the phone, so it defaults to "À préciser".
+    const isCallback = data.type === 'callback';
+    const service = data.service?.trim() || (isCallback ? 'À préciser' : '');
+    const phoneDigits = (data.customerPhone ?? '').replace(/\D/g, '');
+    if (!service || phoneDigits.length < 9 || (!isCallback && (!data.date || !data.time))) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -196,17 +220,36 @@ export async function POST(request: NextRequest) {
     // Ensure headers exist
     await ensureHeaders(sheets, spreadsheetId, sheetName);
 
-    // Format date with time: "YYYY-MM-DD HH:MM"
-    const dateTime = `${data.date} ${data.time}`;
+    // Format date with time: "YYYY-MM-DD HH:MM". A callback has no slot, so we
+    // log when the request came in and flag it in the notes.
+    const dateTime = isCallback ? parisNow() : `${data.date} ${data.time}`;
+    // A callback may say where the work should happen; otherwise it is decided on the phone.
+    const lieu =
+      data.location === 'atelier'
+        ? 'Atelier'
+        : data.location === 'domicile'
+          ? 'À domicile'
+          : isCallback
+            ? 'À définir'
+            : 'À domicile';
+    const notes = isCallback
+      ? [
+          'DEMANDE DE RAPPEL (site)',
+          data.insurance ? `Assuré : ${data.insurance}` : null,
+          data.notes,
+        ]
+          .filter(Boolean)
+          .join(' – ')
+      : data.notes || '';
 
     // Prepare row data in the correct order: Nom du client, Numero du Telephone, Service, Date, Lieu, Notes
     const row = [
       data.customerName || '',
       data.customerPhone || '',
-      data.service,
+      service,
       dateTime,
-      data.location === 'atelier' ? 'Atelier' : 'À domicile',
-      data.notes || '',
+      lieu,
+      notes,
     ];
 
     // Find the next empty row by checking ONLY column A

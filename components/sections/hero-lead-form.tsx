@@ -7,23 +7,43 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
+  Droplets,
+  HelpCircle,
+  KeyRound,
   Phone,
+  Sparkles,
+  SunMedium,
   User,
   Wrench,
+  type AppIcon,
 } from '@/components/ui/app-icons';
 import { openingHoursSummary, siteConfig } from '@/lib/siteConfig';
 import { bookingServices } from '@/lib/booking';
 import { reportLeadConversion } from '@/lib/gtag';
 import { buttonClass } from '@/lib/button-styles';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { ServicePicker, type PickerOption } from '@/components/ui/service-picker';
 import { CallLink } from '@/components/analytics/call-link';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 /** Sent when the visitor doesn't know which service they need; the API files callbacks without a service the same way. */
 const UNKNOWN_SERVICE = 'À préciser';
+
+/** Icons used on the services page; typed so a service added to lib/booking.ts needs one here. */
+const serviceIcons: Record<(typeof bookingServices)[number], AppIcon> = {
+  'Remplacement de pare-brise': Wrench,
+  "Réparation d'impact": Droplets,
+  'Vitres teintées': SunMedium,
+  'Rénovation de phares': Sparkles,
+  'Reproduction de clés': KeyRound,
+};
+
+const serviceOptions: PickerOption[] = [
+  ...bookingServices.map((service) => ({ value: service, label: service, icon: serviceIcons[service] })),
+  { value: UNKNOWN_SERVICE, label: 'Autre / je ne sais pas', icon: HelpCircle },
+];
 
 /** "+33 9 61 11 30 16" shown the French way: "09 61 11 30 16". */
 const nationalPhone = siteConfig.phone.replace(/^\+33\s?/, '0');
@@ -37,12 +57,19 @@ export function HeroLeadForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState('');
+  const [serviceMissing, setServiceMissing] = useState(false);
   const [company, setCompany] = useState(''); // honeypot — must stay empty
   const [status, setStatus] = useState<Status>('idle');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!name.trim() || !phone.trim() || !service) return;
+    if (!name.trim() || !phone.trim()) return;
+    // The service list is not a native field, so the browser can't require it: check it here.
+    if (!service) {
+      setServiceMissing(true);
+      document.getElementById('hero-service')?.focus();
+      return;
+    }
 
     setStatus('loading');
     try {
@@ -70,7 +97,8 @@ export function HeroLeadForm() {
 
   return (
     <div className="text-left text-neutral-900">
-      <div className="overflow-hidden rounded-3xl bg-white shadow-large">
+      {/* No overflow-hidden: the service list must be able to open past the card's edge */}
+      <div className="rounded-3xl bg-white shadow-large">
         {status === 'success' ? (
           <div role="status" className="p-6 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" aria-hidden="true" />
@@ -90,7 +118,7 @@ export function HeroLeadForm() {
         ) : (
           <form onSubmit={handleSubmit} aria-labelledby="hero-form-title" className="relative">
             {/* Yellow header, like the "Comment ça marche" cards */}
-            <div className="bg-accent px-5 py-4 sm:px-6">
+            <div className="rounded-t-3xl bg-accent px-5 py-4 sm:px-6">
               <p
                 id="hero-form-title"
                 className="font-display text-2xl font-extrabold uppercase leading-[1.05] text-neutral-950 sm:text-[1.75rem]"
@@ -175,41 +203,34 @@ export function HeroLeadForm() {
               <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                 <div>
                   <label
+                    id="hero-service-label"
                     htmlFor="hero-service"
                     className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-neutral-700"
                   >
                     Service
                   </label>
-                  <div className="relative">
-                    <Wrench
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400"
-                      aria-hidden="true"
-                    />
-                    <Select
-                      id="hero-service"
-                      name="service"
-                      required
-                      value={service}
-                      onChange={(e) => setService(e.target.value)}
-                      className="!pl-11 invalid:text-neutral-400 [&>option]:text-neutral-900"
-                    >
-                      <option value="" disabled>
-                        Choisir un service
-                      </option>
-                      {bookingServices.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                      <option value={UNKNOWN_SERVICE}>Autre / je ne sais pas</option>
-                    </Select>
-                  </div>
+                  <ServicePicker
+                    id="hero-service"
+                    labelId="hero-service-label"
+                    value={service}
+                    onChange={(value) => {
+                      setService(value);
+                      setServiceMissing(false);
+                    }}
+                    options={serviceOptions}
+                    invalid={serviceMissing}
+                  />
                 </div>
                 <Button type="submit" className="w-full sm:w-auto" disabled={status === 'loading'}>
                   {status === 'loading' ? 'Envoi…' : 'Être rappelé'}
                   {status !== 'loading' && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
                 </Button>
               </div>
+              {serviceMissing && (
+                <p role="alert" className="mt-2 text-sm font-semibold text-primary">
+                  Choisissez un service (ou « Autre / je ne sais pas »).
+                </p>
+              )}
 
               {/* Replaces the former white phone strip: the number stays visible, tracked like every call button */}
               <p className="mt-4 flex items-center justify-center gap-2 text-sm text-neutral-600 sm:justify-start">

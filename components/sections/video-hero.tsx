@@ -25,7 +25,9 @@ const item = {
 export function VideoHero() {
   return (
     // Screen height minus promo bar (2.75rem / 3rem + 2px border) and header (4rem / 4.5rem).
-    <section className="relative flex min-h-[calc(100svh-7rem)] w-full items-start overflow-hidden bg-neutral-950 text-white md:min-h-[calc(100svh-7.75rem)]">
+    // No overflow-hidden: the callback card's service list may open past the bottom of the hero
+    // (the background photo and its overlays are absolute inset-0, so nothing else spills out).
+    <section className="relative flex min-h-[calc(100svh-7rem)] w-full items-start bg-neutral-950 text-white md:min-h-[calc(100svh-7.75rem)]">
       {/*
         Background photo (decorative): a still image loads faster than the old video, above all on phones.
         Below xl the text sits on the photo, so all of it is darkened. From xl the photo fills the right

@@ -41,7 +41,9 @@ function smtpTransport() {
   if (!host || !user || !pass) return null;
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
-  return nodemailer.createTransport({ host, port, secure, auth: { user, pass } });
+  // On 587 the connection starts plain and switches to TLS (STARTTLS): require it,
+  // so the password is never sent unencrypted.
+  return nodemailer.createTransport({ host, port, secure, requireTLS: !secure, auth: { user, pass } });
 }
 
 export async function POST(request: NextRequest) {

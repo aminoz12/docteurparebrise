@@ -35,8 +35,8 @@ export const siteConfig = {
   /** Meta description: keep under ~160 characters. */
   description:
     "Remplacement et réparation de pare-brise à Argenteuil, en atelier ou à domicile. Prise en charge assurance, franchise offerte, calibrage ADAS et garantie 2 ans.",
-  // TODO: replace with the real custom domain once it's live (e.g. https://www.docteurparebrise.fr)
-  url: "https://docteurparebrise.netlify.app",
+  /** Live domain (no www): used for canonical URLs, sitemap, robots.txt, llms.txt and JSON-LD. */
+  url: "https://docteurparebrise.com",
   locale: "fr-FR",
   keywords: [
     "pare-brise",

@@ -4,6 +4,10 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Netlify's secrets scan: only SMTP_PASS is secret. The other email settings are not
+  # (the address is shown on every page, smtp.gmail.com is in .env.example), so their
+  # values appearing in the code or the built pages must not fail the deploy.
+  SECRETS_SCAN_OMIT_KEYS = "SMTP_HOST,SMTP_PORT,SMTP_SECURE,SMTP_USER,MAIL_FROM,MAIL_TO"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

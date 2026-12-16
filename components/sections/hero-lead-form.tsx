@@ -58,7 +58,7 @@ export function HeroLeadForm() {
   const [phone, setPhone] = useState('');
   const [service, setService] = useState('');
   const [serviceMissing, setServiceMissing] = useState(false);
-  const [company, setCompany] = useState(''); // honeypot — must stay empty
+  const [trap, setTrap] = useState(''); // honeypot — must stay empty
   const [status, setStatus] = useState<Status>('idle');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -81,7 +81,7 @@ export function HeroLeadForm() {
           customerName: name.trim(),
           customerPhone: phone.trim(),
           service,
-          company: company || undefined,
+          hp_check: trap || undefined,
         }),
       });
       if (!response.ok) {
@@ -130,17 +130,24 @@ export function HeroLeadForm() {
               </p>
             </div>
 
-            {/* Honeypot field — hidden from users, bots tend to fill it */}
+            {/*
+              Honeypot field — hidden from users, bots tend to fill it. Its name must not look like
+              anything browsers or password managers autofill (it used to be "company", which Chrome
+              filled, so real requests were silently dropped as spam).
+            */}
             <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
-              <label htmlFor="hero-company">Ne pas remplir</label>
+              <label htmlFor="hero-hp-check">Ne pas remplir</label>
               <input
-                id="hero-company"
-                name="company"
+                id="hero-hp-check"
+                name="hp_check"
                 type="text"
                 tabIndex={-1}
                 autoComplete="off"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-form-type="other"
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
               />
             </div>
 

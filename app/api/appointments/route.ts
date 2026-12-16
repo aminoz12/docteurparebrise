@@ -18,8 +18,11 @@ type AppointmentData = {
   customerName?: string;
   customerPhone?: string;
   notes?: string;
-  /** Honeypot field — must stay empty. Bots fill it in. */
-  company?: string;
+  /**
+   * Honeypot field — must stay empty. Bots fill it in. (It used to be "company", which
+   * Chrome's autofill filled for real visitors; that old field is now ignored.)
+   */
+  hp_check?: string;
 };
 
 /** Single-line text: no line breaks (they would end up in the email subject), trimmed and capped. */
@@ -54,8 +57,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 
-  // Honeypot: if the hidden field is filled, it's a bot. Pretend success and drop it.
-  if (typeof data.company === 'string' && data.company.trim() !== '') {
+  // Honeypot: if the hidden field is filled, it's a bot. Pretend success and drop it,
+  // but log it so a dropped request shows up in the Netlify function logs.
+  if (typeof data.hp_check === 'string' && data.hp_check.trim() !== '') {
+    console.warn('Request dropped: honeypot field filled (treated as spam).');
     return NextResponse.json({ success: true });
   }
 

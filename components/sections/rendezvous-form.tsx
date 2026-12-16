@@ -51,7 +51,7 @@ export function RendezvousForm() {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
-  const [company, setCompany] = useState(''); // honeypot — must stay empty
+  const [trap, setTrap] = useState(''); // honeypot — must stay empty
   const [status, setStatus] = useState<Status>('idle');
 
   // Pre-select the service when arriving from a service page (/rendez-vous?service=…).
@@ -103,7 +103,7 @@ export function RendezvousForm() {
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           notes: notes.trim() || undefined,
-          company: company || undefined,
+          hp_check: trap || undefined,
         }),
       });
 
@@ -166,16 +166,20 @@ export function RendezvousForm() {
           Les champs marqués d&apos;un * sont obligatoires.
         </p>
 
-        {/* Honeypot field — hidden from users, bots tend to fill it */}
+        {/* Honeypot field — hidden from users, bots tend to fill it. Name chosen so browsers don't autofill it. */}
         <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
-          <label htmlFor="company">Ne pas remplir</label>
+          <label htmlFor="booking-hp-check">Ne pas remplir</label>
           <input
-            id="company"
+            id="booking-hp-check"
+            name="hp_check"
             type="text"
             tabIndex={-1}
             autoComplete="off"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            value={trap}
+            onChange={(e) => setTrap(e.target.value)}
           />
         </div>
 

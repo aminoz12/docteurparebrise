@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/app-icons';
 import { cn } from '@/lib/utils';
 import { buttonClass } from '@/lib/button-styles';
+import { bookingHref } from '@/lib/booking';
 import { pageMetadata } from '@/lib/seo';
 import { services, servicePath, type ServiceIcon } from '@/lib/services';
 import { CallLink } from '@/components/analytics/call-link';
@@ -53,7 +54,7 @@ const keysService = {
     'Conseils sur la sécurisation de votre véhicule',
   ],
   image: '/cle.png',
-  bookingService: 'Reproduction de clés',
+  bookingService: 'Reproduction de clés' as const,
 };
 
 export default function ServicesPage() {
@@ -139,7 +140,7 @@ export default function ServicesPage() {
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                     <Link
-                      href={`/rendez-vous?service=${encodeURIComponent(service.bookingService)}`}
+                      href={bookingHref(service.bookingService)}
                       className={buttonClass({ variant: 'outline' })}
                     >
                       <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -185,7 +186,7 @@ export default function ServicesPage() {
               </ul>
               <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
                 <Link
-                  href={`/rendez-vous?service=${encodeURIComponent(keysService.bookingService)}`}
+                  href={bookingHref(keysService.bookingService)}
                   className={buttonClass()}
                 >
                   <Calendar className="h-4 w-4" aria-hidden="true" />

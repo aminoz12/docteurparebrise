@@ -24,6 +24,7 @@ import {
   services,
   type ServiceIcon,
 } from '@/lib/services';
+import { bookingHref } from '@/lib/booking';
 import { pageMetadata } from '@/lib/seo';
 import { siteConfig } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
@@ -80,7 +81,7 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
 
   const Icon = icons[service.icon];
-  const bookingHref = `/rendez-vous?service=${encodeURIComponent(service.bookingService)}`;
+  const bookingLink = bookingHref(service.bookingService);
   const related = service.related
     .map((relatedSlug) => getService(relatedSlug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -141,7 +142,7 @@ export default async function ServicePage({ params }: Props) {
               </dl>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <Link href={bookingHref} className={buttonClass()}>
+                <Link href={bookingLink} className={buttonClass()}>
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                   Prendre rendez-vous
                 </Link>
@@ -278,7 +279,7 @@ export default async function ServicePage({ params }: Props) {
                   téléphone ou WhatsApp.
                 </p>
                 <div className="mt-5 flex flex-col gap-3">
-                  <Link href={bookingHref} className={buttonClass({ className: 'w-full' })}>
+                  <Link href={bookingLink} className={buttonClass({ className: 'w-full' })}>
                     <Calendar className="h-4 w-4" aria-hidden="true" />
                     Réserver un créneau
                   </Link>

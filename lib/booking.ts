@@ -8,6 +8,30 @@ export const bookingServices = [
   "Reproduction de clés",
 ] as const;
 
+export type BookingService = (typeof bookingServices)[number];
+
+/** Codes used in booking links (/rendez-vous?service=<code>), so the URL has no spaces or accents. */
+const bookingServiceCodes: Record<BookingService, string> = {
+  "Remplacement de pare-brise": "remplacement-pare-brise",
+  "Réparation d'impact": "reparation-impact",
+  "Vitres teintées": "vitres-teintees",
+  "Rénovation de phares": "renovation-phares",
+  "Reproduction de clés": "reproduction-cles",
+};
+
+export const bookingHref = (service: BookingService) =>
+  `/rendez-vous?service=${bookingServiceCodes[service]}`;
+
+/** Reads a ?service= value: a code, or the full service name used by older links. */
+export function bookingServiceFromParam(value: string | null): BookingService | null {
+  if (!value) return null;
+  return (
+    bookingServices.find((service) => bookingServiceCodes[service] === value) ??
+    bookingServices.find((service) => service === value) ??
+    null
+  );
+}
+
 export const SLOT_MINUTES = 30;
 /** Minimum notice for a same-day booking, in minutes. */
 export const SAME_DAY_NOTICE_MINUTES = 60;

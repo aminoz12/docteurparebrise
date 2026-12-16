@@ -32,11 +32,12 @@ export function VideoHero() {
         Background photo (decorative): a still image loads faster than the old video, above all on phones.
         Below xl the text sits on the photo, so all of it is darkened. From xl the photo fills the right
         58 % and fades into the dark background, so the technician stays visible next to the text.
+        The alt text is for Google Images; screen readers skip it (the wrapper is aria-hidden).
       */}
       <div className="absolute inset-0 z-0 xl:left-auto xl:w-[58%]" aria-hidden="true">
         <Image
           src="/hero-atelier.jpg"
-          alt=""
+          alt={`Technicien ${siteConfig.name} inspectant un impact sur un pare-brise dans l'atelier`}
           fill
           priority
           sizes="100vw"

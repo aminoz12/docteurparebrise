@@ -49,7 +49,7 @@ export function SiteHeader() {
         >
           <Image
             src="/logo.png"
-            alt=""
+            alt={siteConfig.name}
             width={581}
             height={190}
             priority

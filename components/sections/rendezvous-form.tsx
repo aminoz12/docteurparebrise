@@ -20,7 +20,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { CallLink } from '@/components/analytics/call-link';
 import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
-import { bookingServices, isOpenOn, parseLocalDate, slotsFor, todayISO } from '@/lib/booking';
+import { bookingServiceFromParam, bookingServices, isOpenOn, parseLocalDate, slotsFor, todayISO } from '@/lib/booking';
 import { siteConfig, formatOpening } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { reportLeadConversion } from '@/lib/gtag';
@@ -57,10 +57,8 @@ export function RendezvousForm() {
 
   // Pre-select the service when arriving from a service page (/rendez-vous?service=…).
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get('service');
-    if (requested && (bookingServices as readonly string[]).includes(requested)) {
-      setService(requested);
-    }
+    const requested = bookingServiceFromParam(new URLSearchParams(window.location.search).get('service'));
+    if (requested) setService(requested);
   }, []);
 
   const today = useMemo(() => todayISO(), []);

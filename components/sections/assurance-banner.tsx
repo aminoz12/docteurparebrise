@@ -34,7 +34,7 @@ export function AssuranceBanner() {
               >
                 <Image
                   src={`/assurances/${insurer.file}`}
-                  alt={duplicate ? '' : insurer.name}
+                  alt={insurer.name}
                   width={160}
                   height={56}
                   className="h-10 w-auto max-w-[8.5rem] object-contain md:h-12"

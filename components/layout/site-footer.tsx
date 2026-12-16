@@ -11,10 +11,11 @@ import {
   Music2,
   type AppIcon,
 } from '@/components/ui/app-icons';
-import { siteConfig, formatOpening, whatsappUrl, type SocialLink } from '@/lib/siteConfig';
+import { siteConfig, formatOpening, type SocialLink } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { services, servicePath } from '@/lib/services';
 import { CallLink } from '@/components/analytics/call-link';
+import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
 import { WhatsAppIcon } from '@/components/ui/icons';
 
 const socialIcons: Record<SocialLink['name'], AppIcon> = {
@@ -120,15 +121,13 @@ export function SiteFooter() {
               </CallLink>
             </li>
             <li>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                placement="footer"
                 className="flex items-start gap-3 text-neutral-300 transition hover:text-accent"
               >
                 <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span>WhatsApp : {siteConfig.whatsapp}</span>
-              </a>
+              </WhatsAppLink>
             </li>
             <li>
               <a

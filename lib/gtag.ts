@@ -17,6 +17,11 @@ const CALL_CONVERSION_LABEL = "u0aECK3Psc8cEKLa785B";
  * "generate_lead" event below is sent regardless.
  */
 const LEAD_CONVERSION_LABEL = "";
+/**
+ * Google Ads conversion label for a click on a WhatsApp button ("Clic WhatsApp").
+ * Leave empty until the conversion action exists; the GA4 event is sent regardless.
+ */
+const WHATSAPP_CONVERSION_LABEL = "";
 
 export const CONSENT_STORAGE_KEY = "dpb-consent";
 export type ConsentChoice = "granted" | "denied";
@@ -94,6 +99,23 @@ export function reportLeadConversion(method: "callback" | "booking", service?: s
   if (LEAD_CONVERSION_LABEL) {
     window.gtag?.("event", "conversion", {
       send_to: `${ADS_ID}/${LEAD_CONVERSION_LABEL}`,
+      value: 1.0,
+      currency: "EUR",
+    });
+  }
+}
+
+/**
+ * Reports a click on a WhatsApp button. `placement` says which one (float, footer,
+ * faq, contact, service, booking) so GA4 shows which buttons get used. Like the call
+ * conversion, it never blocks the link from opening.
+ */
+export function reportWhatsappClick(placement: string) {
+  window.dataLayer?.push({ event: "whatsapp_click", whatsapp_placement: placement });
+  window.gtag?.("event", "whatsapp_click", { method: "whatsapp", placement });
+  if (WHATSAPP_CONVERSION_LABEL) {
+    window.gtag?.("event", "conversion", {
+      send_to: `${ADS_ID}/${WHATSAPP_CONVERSION_LABEL}`,
       value: 1.0,
       currency: "EUR",
     });

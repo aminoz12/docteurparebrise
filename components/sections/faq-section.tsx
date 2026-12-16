@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { ArrowRight, Phone } from '@/components/ui/app-icons';
 import { faqItems, type FaqItem } from '@/lib/faq';
-import { siteConfig, whatsappUrl } from '@/lib/siteConfig';
+import { siteConfig } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { cn } from '@/lib/utils';
 import { SectionHeader } from '@/components/ui/section-header';
 import { FaqAccordion } from '@/components/ui/faq-accordion';
 import { CallLink } from '@/components/analytics/call-link';
+import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
 import { WhatsAppIcon } from '@/components/ui/icons';
 
 /**
@@ -35,15 +36,10 @@ function AskCard({ className }: { className?: string }) {
           <Phone className="h-4 w-4" aria-hidden="true" />
           {siteConfig.phone}
         </CallLink>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonClass({ variant: 'onDark', className: 'w-full' })}
-        >
+        <WhatsAppLink placement="faq" className={buttonClass({ variant: 'onDark', className: 'w-full' })}>
           <WhatsAppIcon className="h-4 w-4" />
           Écrire sur WhatsApp
-        </a>
+        </WhatsAppLink>
       </div>
     </div>
   );

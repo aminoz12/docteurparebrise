@@ -19,8 +19,9 @@ import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { CallLink } from '@/components/analytics/call-link';
+import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
 import { bookingServices, isOpenOn, parseLocalDate, slotsFor, todayISO } from '@/lib/booking';
-import { siteConfig, formatOpening, whatsappUrl } from '@/lib/siteConfig';
+import { siteConfig, formatOpening } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { reportLeadConversion } from '@/lib/gtag';
 import { cn } from '@/lib/utils';
@@ -399,14 +400,9 @@ export function RendezvousForm() {
           Une urgence ? Appelez-nous au{' '}
           <CallLink className="font-bold text-primary">{siteConfig.phone}</CallLink> ou
           écrivez-nous sur{' '}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-primary"
-          >
+          <WhatsAppLink placement="booking" className="font-bold text-primary">
             WhatsApp
-          </a>
+          </WhatsAppLink>
           .
         </p>
       </aside>

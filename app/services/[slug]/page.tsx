@@ -25,9 +25,10 @@ import {
   type ServiceIcon,
 } from '@/lib/services';
 import { pageMetadata } from '@/lib/seo';
-import { siteConfig, whatsappUrl } from '@/lib/siteConfig';
+import { siteConfig } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { CallLink } from '@/components/analytics/call-link';
+import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
 import { PageHeader } from '@/components/ui/page-header';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { FaqAccordion } from '@/components/ui/faq-accordion';
@@ -285,15 +286,13 @@ export default async function ServicePage({ params }: Props) {
                     <Phone className="h-4 w-4" aria-hidden="true" />
                     {siteConfig.phone}
                   </CallLink>
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <WhatsAppLink
+                    placement="service"
                     className={buttonClass({ variant: 'onDark', className: 'w-full' })}
                   >
                     <WhatsAppIcon className="h-4 w-4" />
                     WhatsApp
-                  </a>
+                  </WhatsAppLink>
                 </div>
               </div>
 

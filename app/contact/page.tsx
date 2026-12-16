@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { MapPin, Phone, Mail, Navigation } from '@/components/ui/app-icons';
-import { siteConfig, formatOpening, whatsappUrl } from '@/lib/siteConfig';
+import { siteConfig, formatOpening } from '@/lib/siteConfig';
 import { buttonClass } from '@/lib/button-styles';
 import { pageMetadata } from '@/lib/seo';
 import { CallLink } from '@/components/analytics/call-link';
+import { WhatsAppLink } from '@/components/analytics/whatsapp-link';
 import { PageHeader } from '@/components/ui/page-header';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { WhatsAppIcon } from '@/components/ui/icons';
@@ -55,14 +56,9 @@ const contactRows = [
     icon: WhatsAppIcon,
     label: 'WhatsApp',
     content: (
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="font-semibold text-neutral-900 hover:text-primary"
-      >
+      <WhatsAppLink placement="contact" className="font-semibold text-neutral-900 hover:text-primary">
         {siteConfig.whatsapp}
-      </a>
+      </WhatsAppLink>
     ),
   },
   {

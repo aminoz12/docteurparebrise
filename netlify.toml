@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # The SMTP username is the contact email published on the site.
+  SECRETS_SCAN_OMIT_KEYS = "SMTP_USER"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

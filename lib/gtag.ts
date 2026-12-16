@@ -77,13 +77,6 @@ export function applyConsent(choice: ConsentChoice) {
 }
 
 /**
- * Reports a direct-call conversion.
- *
- * Deliberately does not block navigation: gtag sends the hit with sendBeacon, so
- * the dialer opens even if the tag is slow, and the phone link keeps working when
- * gtag.js is blocked (an ad blocker would otherwise swallow the event_callback).
- */
-/**
  * Reports a submitted lead form (hero callback card or booking form).
  * Sends the GA4 recommended "generate_lead" event, a GTM-friendly dataLayer
  * event, and the Google Ads conversion once its label is configured.
@@ -122,7 +115,17 @@ export function reportWhatsappClick(placement: string) {
   }
 }
 
+/**
+ * Reports a tap on a phone link: the GA4 "phone_click" event (+ dataLayer) and the
+ * Google Ads direct-call conversion.
+ *
+ * Deliberately does not block navigation: gtag sends the hit with sendBeacon, so
+ * the dialer opens even if the tag is slow, and the phone link keeps working when
+ * gtag.js is blocked (an ad blocker would otherwise swallow the event_callback).
+ */
 export function reportCallConversion() {
+  window.dataLayer?.push({ event: "phone_click" });
+  window.gtag?.("event", "phone_click", { method: "phone" });
   window.gtag?.("event", "conversion", {
     send_to: `${ADS_ID}/${CALL_CONVERSION_LABEL}`,
     value: 1.0,

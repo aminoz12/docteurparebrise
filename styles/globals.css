@@ -25,6 +25,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps focused fields clear of the cookie bar while it is open (see consent-banner.tsx). */
+  scroll-padding-bottom: var(--consent-h, 0px);
 }
 
 html,

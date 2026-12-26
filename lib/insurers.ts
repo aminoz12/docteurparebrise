@@ -9,7 +9,6 @@ export const insurers = [
   { file: "leocare.webp", name: "Leocare" },
   { file: "lovys.png", name: "Lovys" },
   { file: "macif.png", name: "Macif" },
-  { file: "maif.png", name: "MAIF" },
   { file: "matmut.png", name: "Matmut" },
   { file: "ornikar.png", name: "Ornikar Assurance" },
 ] as const;

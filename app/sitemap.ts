@@ -1,12 +1,23 @@
 import type { MetadataRoute } from 'next';
 import { absoluteUrl } from '@/lib/seo';
 import { services, servicePath } from '@/lib/services';
-import { ZONES_PATH, cityPath, departements, deptPath, pageCommunes } from '@/lib/local-seo';
+import {
+  LOCAL_DATA_DATE,
+  ZONES_PATH,
+  cityPath,
+  departements,
+  deptPath,
+  hasTownPages,
+  pageCommunes,
+} from '@/lib/local-seo';
 
 type Route = {
   path: string;
   priority: number;
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+  /** Real date of the last content change. Left out rather than faked: Google stops trusting
+   *  lastmod when every URL says "changed today" on each deploy. */
+  lastModified?: string;
 };
 
 // Public, indexable routes. Keep in sync with the App Router pages.
@@ -28,29 +39,31 @@ const serviceRoutes: Route[] = services.map((service) => ({
   changeFrequency: 'monthly',
 }));
 
-// Local SEO: département hubs, then one page per commune (closest first).
+// Local SEO: département hubs (only those with town pages), then one page per commune
+// (closest first). Their content comes from the communes data, hence its date.
 const localRoutes: Route[] = [
-  ...departements.map((d) => ({
+  ...departements.filter(hasTownPages).map((d) => ({
     path: deptPath(d.slug),
     priority: 0.6,
     changeFrequency: 'monthly' as const,
+    lastModified: LOCAL_DATA_DATE,
   })),
   ...pageCommunes.map((c) => ({
     path: cityPath(c.slug),
     // Towns close to the workshop matter most.
     priority: c.distanceKm <= 15 ? 0.6 : c.distanceKm <= 30 ? 0.5 : 0.4,
     changeFrequency: 'monthly' as const,
+    lastModified: LOCAL_DATA_DATE,
   })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
   return [...staticRoutes, ...serviceRoutes, ...localRoutes].map(
-    ({ path, priority, changeFrequency }) => ({
+    ({ path, priority, changeFrequency, lastModified }) => ({
       // absoluteUrl() adds the trailing slash so the sitemap matches the
       // canonical URLs (next.config `trailingSlash: true`) without a redirect.
       url: absoluteUrl(path),
-      lastModified,
+      ...(lastModified ? { lastModified } : {}),
       changeFrequency,
       priority,
     }),

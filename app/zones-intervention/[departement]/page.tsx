@@ -12,6 +12,7 @@ import {
   formatKm,
   getDepartement,
   hasCityPage,
+  hasTownPages,
 } from '@/lib/local-seo';
 import { pageMetadata } from '@/lib/seo';
 import { siteConfig } from '@/lib/siteConfig';
@@ -35,12 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { departement } = await params;
   const d = getDepartement(departement);
   if (!d) return {};
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: `Pare-brise ${d.name} (${d.code}) : remplacement à domicile`,
     description: `Remplacement et réparation de pare-brise à domicile ${inDept(d)} : ${d.communes.length} ${d.code === '75' ? 'arrondissements' : 'communes'} desservis depuis notre atelier d'${siteConfig.city}. Franchise offerte, rien à avancer, garantie 2 ans.`,
     path: deptPath(d.slug),
     keywords: [`pare-brise ${d.name}`, `remplacement pare-brise ${d.code}`],
   });
+  return hasTownPages(d) ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 export default async function DepartementPage({ params }: Props) {

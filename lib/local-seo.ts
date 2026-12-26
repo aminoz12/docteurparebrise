@@ -66,6 +66,8 @@ export type Departement = {
 const dataset = data as unknown as { radiusKm: number; generatedAt: string; communes: Commune[] };
 
 export const LOCAL_RADIUS_KM = dataset.radiusKm;
+/** When the communes data was generated: the local pages' real "last modified" date (sitemap). */
+export const LOCAL_DATA_DATE = dataset.generatedAt;
 export const communes: Commune[] = dataset.communes;
 
 const bySlug = new Map(communes.map((c) => [c.slug, c]));
@@ -115,6 +117,13 @@ export const departements: Departement[] = (() => {
   }
   return [...map.values()].sort((a, b) => a.communes[0].distanceKm - b.communes[0].distanceKm);
 })();
+
+/**
+ * A département hub is only worth indexing when it links to at least one town page. Eure and
+ * Eure-et-Loir only reach the 50 km limit with two villages each: thin pages, kept for visitors
+ * but noindex and out of the sitemap.
+ */
+export const hasTownPages = (d: Departement) => d.communes.some(hasCityPage);
 
 export function getDepartement(slug: string): Departement | undefined {
   return departements.find((d) => d.slug === slug);
